@@ -153,6 +153,7 @@ class LoginSignup {
             System.out.println("3. Age");
 
             int editChoice = scanner.nextInt();
+            scanner.nextLine();
             switch (editChoice) {
                 case 1:
                     System.out.println("Enter new name:");
@@ -201,6 +202,7 @@ class LoginSignup {
             System.out.println("3. Age");
 
             int editChoice = scanner.nextInt();
+            scanner.nextLine();
             switch (editChoice) {
                 case 1:
                     System.out.println("Enter new name:");
