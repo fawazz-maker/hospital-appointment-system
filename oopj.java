@@ -301,21 +301,26 @@ break;
         if (patientExists && doctorExists) {
             System.out.println("Enter Appointment Date:");
             scanner.nextLine();
-            String date = scanner.nextLine();
+            String date = scanner.nextLine().trim();
+            while (date.isEmpty()) {
+                System.out.println("Date cannot be empty. Enter Appointment Date:");
+                date = scanner.nextLine().trim();
+            }
             appointments.add("Patient ID: " + patientID + " | Doctor ID: " + doctorID + " | Date: " + date);
             System.out.println("Appointment booked successfully.");
         } else {
             System.out.println("Invalid Patient ID or Doctor ID.");
         }
     }
+
     public static void displayAllAppointments(ArrayList<String> appointments) {
         if (appointments.isEmpty()) {
             System.out.println("No appointments booked.");
             return;
         }
         System.out.println("List of Appointments:");
-        for (String app : appointments) {
-            System.out.println(app);
+        for (int i = 0; i < appointments.size(); i++) {
+            System.out.println((i + 1) + ". " + appointments.get(i));
         }
     }
     public static void signup(Scanner scanner) {
