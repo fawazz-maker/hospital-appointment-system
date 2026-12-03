@@ -322,7 +322,7 @@ class Patient extends Person {
 
 // Class for Doctor extending Person
 class Doctor extends Person {
-
+protected String specialization;
     // Implementation of inputDetails for Doctor
     public void inputDetails() {
         Scanner scanner = new Scanner(System.in);
@@ -334,7 +334,14 @@ class Doctor extends Person {
         contactNumber = scanner.nextLine();
         System.out.println("Enter Doctor's Age: ");
         age = scanner.nextLine();
+        System.out.println("Enter Doctor's Specialization: ");
+specialization = scanner.nextLine();
     }
+@Override
+public void displayDetails() {
+    super.displayDetails();
+    System.out.println("Specialization: " + specialization);
+}
 }
 
 // Main class to test the implementation
