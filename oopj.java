@@ -44,10 +44,17 @@ class Appointment {
 }
 
 abstract class Person {
-    protected String id;
-    protected String name;
-    protected String contactNumber;
-    protected String age;
+    private String id;
+    private String name;
+    private String contactNumber;
+    private int age;
+
+    protected Person(String id, String name, String contactNumber, int age) {
+        this.id = id;
+        this.name = name;
+        this.contactNumber = contactNumber;
+        this.age = age;
+    }
 
     public String getId() {
         return id;
@@ -69,15 +76,13 @@ abstract class Person {
         this.contactNumber = contactNumber;
     }
 
-    public String getAge() {
+    public int getAge() {
         return age;
     }
 
-    public void setAge(String age) {
+    public void setAge(int age) {
         this.age = age;
     }
-
-    public abstract void inputDetails(Scanner scanner);
 
     public void displayDetails() {
         System.out.println("ID: " + id);
@@ -88,43 +93,21 @@ abstract class Person {
 }
 
 class Patient extends Person {
-    @Override
-    public void inputDetails(Scanner scanner) {
-        System.out.println("Enter Patient's ID: ");
-        this.id = scanner.nextLine().trim();
-        System.out.println("Enter Patient's Name: ");
-        this.name = scanner.nextLine().trim();
-        System.out.println("Enter Patient's Contact Number: ");
-        this.contactNumber = scanner.nextLine().trim();
-        System.out.println("Enter Patient's Age: ");
-        this.age = scanner.nextLine().trim();
+    public Patient(String id, String name, String contactNumber, int age) {
+        super(id, name, contactNumber, age);
     }
 }
 
 class Doctor extends Person {
-    private String specialization;
+    private final String specialization;
+
+    public Doctor(String id, String name, String contactNumber, int age, String specialization) {
+        super(id, name, contactNumber, age);
+        this.specialization = specialization;
+    }
 
     public String getSpecialization() {
         return specialization;
-    }
-
-    @Override
-    public void inputDetails(Scanner scanner) {
-        System.out.println("Enter Doctor's ID: ");
-        this.id = scanner.nextLine().trim();
-        System.out.println("Enter Doctor's Name: ");
-        this.name = scanner.nextLine().trim();
-        System.out.println("Enter Doctor's Contact Number: ");
-        this.contactNumber = scanner.nextLine().trim();
-        System.out.println("Enter Doctor's Age: ");
-        this.age = scanner.nextLine().trim();
-        System.out.println("Enter Doctor's Specialization: ");
-        String spec = scanner.nextLine().trim();
-        while (spec.isEmpty()) {
-            System.out.println("Specialization cannot be empty. Enter Doctor's Specialization: ");
-            spec = scanner.nextLine().trim();
-        }
-        this.specialization = spec;
     }
 
     @Override
@@ -134,145 +117,79 @@ class Doctor extends Person {
     }
 }
 
-class LoginSignup {
-    private final List<User> users = new ArrayList<>();
+class InputHelper {
+    public static String readNonEmpty(Scanner scanner, String prompt) {
+        System.out.println(prompt);
+        String value = scanner.nextLine().trim();
+        while (value.isEmpty()) {
+            System.out.println("Input cannot be empty. " + prompt);
+            value = scanner.nextLine().trim();
+        }
+        return value;
+    }
+
+    public static int readPositiveInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.println(prompt);
+            String raw = scanner.nextLine().trim();
+            try {
+                int parsed = Integer.parseInt(raw);
+                if (parsed > 0) {
+                    return parsed;
+                }
+                System.out.println("Please enter a positive number.");
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+}
+
+class ClinicService {
     private final List<Patient> patients = new ArrayList<>();
     private final List<Doctor> doctors = new ArrayList<>();
     private final List<Appointment> appointments = new ArrayList<>();
 
-    public void options() {
-        Scanner scanner = new Scanner(System.in);
-        boolean loop = true;
-
-        while (loop) {
-            System.out.println("Choose an option:");
-            System.out.println("1. Login");
-            System.out.println("2. Signup");
-            System.out.println("3. Exit");
-
-            String choice = scanner.nextLine().trim();
-            switch (choice) {
-                case "1":
-                    login(scanner);
-                    break;
-                case "2":
-                    signup(scanner);
-                    break;
-                case "3":
-                    loop = false;
-                    System.out.println("Exiting...");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please choose again.");
-            }
+    public void addPatient(Scanner scanner) {
+        String id = InputHelper.readNonEmpty(scanner, "Enter Patient's ID:");
+        if (findPatientById(id) != null) {
+            System.out.println("A patient with this ID already exists.");
+            return;
         }
+        String name = InputHelper.readNonEmpty(scanner, "Enter Patient's Name:");
+        String contact = InputHelper.readNonEmpty(scanner, "Enter Patient's Contact Number:");
+        int age = InputHelper.readPositiveInt(scanner, "Enter Patient's Age:");
+
+        patients.add(new Patient(id, name, contact, age));
+        System.out.println("Patient added successfully.");
     }
 
-    public void login(Scanner scanner) {
-        System.out.println("Enter your ID:");
-        String id = scanner.nextLine().trim();
-        System.out.println("Enter your password:");
-        String pass = scanner.nextLine().trim();
-
-        for (User user : users) {
-            if (user.getId().equals(id) && user.getPassword().equals(pass)) {
-                System.out.println("Login successful. Welcome, " + user.getUsername() + "!");
-                runDashboard(scanner);
-                return;
-            }
+    public void addDoctor(Scanner scanner) {
+        String id = InputHelper.readNonEmpty(scanner, "Enter Doctor's ID:");
+        if (findDoctorById(id) != null) {
+            System.out.println("A doctor with this ID already exists.");
+            return;
         }
-        System.out.println("Invalid ID or password. Please try again.");
+        String name = InputHelper.readNonEmpty(scanner, "Enter Doctor's Name:");
+        String contact = InputHelper.readNonEmpty(scanner, "Enter Doctor's Contact Number:");
+        int age = InputHelper.readPositiveInt(scanner, "Enter Doctor's Age:");
+        String specialization = InputHelper.readNonEmpty(scanner, "Enter Doctor's Specialization:");
+
+        doctors.add(new Doctor(id, name, contact, age, specialization));
+        System.out.println("Doctor added successfully.");
     }
 
-    private void runDashboard(Scanner scanner) {
-        boolean loop = true;
+    public void displayDetailsById(Scanner scanner) {
+        String id = InputHelper.readNonEmpty(scanner, "Enter ID to display details:");
 
-        while (loop) {
-            System.out.println("Choose an option:");
-            System.out.println("1. Input Patient Details");
-            System.out.println("2. Input Doctor Details");
-            System.out.println("3. Display Details");
-            System.out.println("4. Book Appointment");
-            System.out.println("5. Display All Doctors");
-            System.out.println("6. Edit Patient Details");
-            System.out.println("7. Edit Doctor Details");
-            System.out.println("8. Display All Appointments");
-            System.out.println("9. Delete Patient");
-            System.out.println("10. Exit");
-
-            String choice = scanner.nextLine().trim();
-            switch (choice) {
-                case "1":
-                    Patient patient = new Patient();
-                    patient.inputDetails(scanner);
-                    patients.add(patient);
-                    break;
-                case "2":
-                    Doctor doctor = new Doctor();
-                    doctor.inputDetails(scanner);
-                    doctors.add(doctor);
-                    break;
-                case "3":
-                    displayDetailsById(scanner);
-                    break;
-                case "4":
-                    bookAppointment(scanner);
-                    break;
-                case "5":
-                    displayAllDoctors();
-                    break;
-                case "6":
-                    editPatientDetails(scanner);
-                    break;
-                case "7":
-                    editDoctorDetails(scanner);
-                    break;
-                case "8":
-                    displayAllAppointments();
-                    break;
-                case "9":
-                    deletePatient(scanner);
-                    break;
-                case "10":
-                    loop = false;
-                    System.out.println("Exiting...");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please choose again.");
-            }
-        }
-    }
-
-    private Patient findPatientById(String id) {
-        for (Patient p : patients) {
-            if (p.getId().equals(id)) {
-                return p;
-            }
-        }
-        return null;
-    }
-
-    private Doctor findDoctorById(String id) {
-        for (Doctor d : doctors) {
-            if (d.getId().equals(id)) {
-                return d;
-            }
-        }
-        return null;
-    }
-
-    private void displayDetailsById(Scanner scanner) {
-        System.out.println("Enter ID to display details:");
-        String idToSearch = scanner.nextLine().trim();
-
-        Patient patient = findPatientById(idToSearch);
+        Patient patient = findPatientById(id);
         if (patient != null) {
             System.out.println("Patient Details:");
             patient.displayDetails();
             return;
         }
 
-        Doctor doctor = findDoctorById(idToSearch);
+        Doctor doctor = findDoctorById(id);
         if (doctor != null) {
             System.out.println("Doctor Details:");
             doctor.displayDetails();
@@ -283,50 +200,26 @@ class LoginSignup {
     }
 
     public void editPatientDetails(Scanner scanner) {
-        System.out.println("Enter Patient's ID to edit details:");
-        String patientID = scanner.nextLine().trim();
-        Patient patient = findPatientById(patientID);
-
+        String id = InputHelper.readNonEmpty(scanner, "Enter Patient's ID to edit details:");
+        Patient patient = findPatientById(id);
         if (patient == null) {
             System.out.println("Patient not found.");
             return;
         }
 
-        System.out.println("Choose what to edit:");
-        System.out.println("1. Name");
-        System.out.println("2. Contact Number");
-        System.out.println("3. Age");
-
+        System.out.println("Choose what to edit:\n1. Name\n2. Contact Number\n3. Age");
         String editChoice = scanner.nextLine().trim();
         switch (editChoice) {
             case "1":
-                System.out.println("Enter new name:");
-                String newName = scanner.nextLine().trim();
-                if (newName.isEmpty()) {
-                    System.out.println("Invalid name. Input cannot be empty.");
-                    return;
-                }
-                patient.setName(newName);
+                patient.setName(InputHelper.readNonEmpty(scanner, "Enter new name:"));
                 System.out.println("Patient name updated successfully.");
                 break;
             case "2":
-                System.out.println("Enter new contact number:");
-                String newContactNumber = scanner.nextLine().trim();
-                if (newContactNumber.isEmpty()) {
-                    System.out.println("Invalid contact number. Input cannot be empty.");
-                    return;
-                }
-                patient.setContactNumber(newContactNumber);
+                patient.setContactNumber(InputHelper.readNonEmpty(scanner, "Enter new contact number:"));
                 System.out.println("Patient contact number updated successfully.");
                 break;
             case "3":
-                System.out.println("Enter new age:");
-                String newAge = scanner.nextLine().trim();
-                if (newAge.isEmpty()) {
-                    System.out.println("Invalid age. Input cannot be empty.");
-                    return;
-                }
-                patient.setAge(newAge);
+                patient.setAge(InputHelper.readPositiveInt(scanner, "Enter new age:"));
                 System.out.println("Patient age updated successfully.");
                 break;
             default:
@@ -335,56 +228,27 @@ class LoginSignup {
     }
 
     public void editDoctorDetails(Scanner scanner) {
-        System.out.println("Enter Doctor's ID to edit details:");
-        String doctorID = scanner.nextLine().trim();
-        Doctor doctor = findDoctorById(doctorID);
-
+        String id = InputHelper.readNonEmpty(scanner, "Enter Doctor's ID to edit details:");
+        Doctor doctor = findDoctorById(id);
         if (doctor == null) {
             System.out.println("Doctor not found.");
             return;
         }
 
-        System.out.println("Choose what to edit:");
-        System.out.println("1. Name");
-        System.out.println("2. Contact Number");
-        System.out.println("3. Age");
-
+        System.out.println("Choose what to edit:\n1. Name\n2. Contact Number\n3. Age");
         String editChoice = scanner.nextLine().trim();
         switch (editChoice) {
             case "1":
-                System.out.println("Enter new name:");
-                String newName = scanner.nextLine().trim();
-                if (newName.isEmpty()) {
-                    System.out.println("Invalid name. Input cannot be empty.");
-                    return;
-                }
-                doctor.setName(newName);
+                doctor.setName(InputHelper.readNonEmpty(scanner, "Enter new name:"));
                 System.out.println("Doctor name updated successfully.");
                 break;
             case "2":
-                System.out.println("Enter new contact number:");
-                String newContactNumber = scanner.nextLine().trim();
-                if (newContactNumber.isEmpty()) {
-                    System.out.println("Invalid contact number. Input cannot be empty.");
-                    return;
-                }
-                doctor.setContactNumber(newContactNumber);
+                doctor.setContactNumber(InputHelper.readNonEmpty(scanner, "Enter new contact number:"));
                 System.out.println("Doctor contact number updated successfully.");
                 break;
             case "3":
-                System.out.println("Enter new age:");
-                String newAge = scanner.nextLine().trim();
-                try {
-                    int parsedAge = Integer.parseInt(newAge);
-                    if (parsedAge <= 0) {
-                        System.out.println("Invalid age. Please enter a positive number.");
-                        return;
-                    }
-                    doctor.setAge(String.valueOf(parsedAge));
-                    System.out.println("Doctor age updated successfully.");
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid age. Please enter a valid number.");
-                }
+                doctor.setAge(InputHelper.readPositiveInt(scanner, "Enter new age:"));
+                System.out.println("Doctor age updated successfully.");
                 break;
             default:
                 System.out.println("Invalid choice. Please try again.");
@@ -392,6 +256,10 @@ class LoginSignup {
     }
 
     public void displayAllDoctors() {
+        if (doctors.isEmpty()) {
+            System.out.println("No doctors available.");
+            return;
+        }
         System.out.println("List of Doctors:");
         for (Doctor doctor : doctors) {
             doctor.displayDetails();
@@ -403,9 +271,8 @@ class LoginSignup {
             System.out.println("No patients registered to delete.");
             return;
         }
-        System.out.println("Enter Patient's ID to delete:");
-        String patientID = scanner.nextLine().trim();
-        Patient patient = findPatientById(patientID);
+        String id = InputHelper.readNonEmpty(scanner, "Enter Patient's ID to delete:");
+        Patient patient = findPatientById(id);
         if (patient != null) {
             patients.remove(patient);
             System.out.println("Patient deleted successfully.");
@@ -415,23 +282,17 @@ class LoginSignup {
     }
 
     public void bookAppointment(Scanner scanner) {
-        System.out.println("Enter Patient's ID:");
-        String patientID = scanner.nextLine().trim();
-        System.out.println("Enter Doctor's ID:");
-        String doctorID = scanner.nextLine().trim();
+        String patientId = InputHelper.readNonEmpty(scanner, "Enter Patient's ID:");
+        String doctorId = InputHelper.readNonEmpty(scanner, "Enter Doctor's ID:");
 
-        if (findPatientById(patientID) != null && findDoctorById(doctorID) != null) {
-            System.out.println("Enter Appointment Date:");
-            String date = scanner.nextLine().trim();
-            while (date.isEmpty()) {
-                System.out.println("Date cannot be empty. Enter Appointment Date:");
-                date = scanner.nextLine().trim();
-            }
-            appointments.add(new Appointment(patientID, doctorID, date));
-            System.out.println("Appointment booked successfully.");
-        } else {
+        if (findPatientById(patientId) == null || findDoctorById(doctorId) == null) {
             System.out.println("Invalid Patient ID or Doctor ID.");
+            return;
         }
+
+        String date = InputHelper.readNonEmpty(scanner, "Enter Appointment Date:");
+        appointments.add(new Appointment(patientId, doctorId, date));
+        System.out.println("Appointment booked successfully.");
     }
 
     public void displayAllAppointments() {
@@ -445,22 +306,137 @@ class LoginSignup {
         }
     }
 
+    private Patient findPatientById(String id) {
+        for (Patient patient : patients) {
+            if (patient.getId().equals(id)) {
+                return patient;
+            }
+        }
+        return null;
+    }
+
+    private Doctor findDoctorById(String id) {
+        for (Doctor doctor : doctors) {
+            if (doctor.getId().equals(id)) {
+                return doctor;
+            }
+        }
+        return null;
+    }
+}
+
+class LoginSignup {
+    private final List<User> users = new ArrayList<>();
+    private final ClinicService clinicService = new ClinicService();
+
+    public void options() {
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\nChoose an option:\n1. Login\n2. Signup\n3. Exit");
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    login(scanner);
+                    break;
+                case "2":
+                    signup(scanner);
+                    break;
+                case "3":
+                    running = false;
+                    System.out.println("Exiting...");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please choose again.");
+            }
+        }
+    }
+
     public void signup(Scanner scanner) {
-        System.out.println("Enter your username:");
-        String username = scanner.nextLine().trim();
+        String username = InputHelper.readNonEmpty(scanner, "Enter your username:");
         String id = "U" + (users.size() + 1);
         System.out.println("Your ID is: " + id);
-        System.out.println("Choose a password:");
-        String pass = scanner.nextLine().trim();
+        String password = InputHelper.readNonEmpty(scanner, "Choose a password:");
 
-        users.add(new User(id, username, pass));
+        users.add(new User(id, username, password));
         System.out.println("Signup successful. You can now login.");
+    }
+
+    public void login(Scanner scanner) {
+        String id = InputHelper.readNonEmpty(scanner, "Enter your ID:");
+        String password = InputHelper.readNonEmpty(scanner, "Enter your password:");
+
+        for (User user : users) {
+            if (user.getId().equals(id) && user.getPassword().equals(password)) {
+                System.out.println("Login successful. Welcome, " + user.getUsername() + "!");
+                runDashboard(scanner);
+                return;
+            }
+        }
+        System.out.println("Invalid ID or password. Please try again.");
+    }
+
+    private void runDashboard(Scanner scanner) {
+        boolean inSession = true;
+
+        while (inSession) {
+            System.out.println("\nChoose an option:");
+            System.out.println("1. Input Patient Details");
+            System.out.println("2. Input Doctor Details");
+            System.out.println("3. Display Details");
+            System.out.println("4. Book Appointment");
+            System.out.println("5. Display All Doctors");
+            System.out.println("6. Edit Patient Details");
+            System.out.println("7. Edit Doctor Details");
+            System.out.println("8. Display All Appointments");
+            System.out.println("9. Delete Patient");
+            System.out.println("10. Logout");
+
+            String choice = scanner.nextLine().trim();
+            switch (choice) {
+                case "1":
+                    clinicService.addPatient(scanner);
+                    break;
+                case "2":
+                    clinicService.addDoctor(scanner);
+                    break;
+                case "3":
+                    clinicService.displayDetailsById(scanner);
+                    break;
+                case "4":
+                    clinicService.bookAppointment(scanner);
+                    break;
+                case "5":
+                    clinicService.displayAllDoctors();
+                    break;
+                case "6":
+                    clinicService.editPatientDetails(scanner);
+                    break;
+                case "7":
+                    clinicService.editDoctorDetails(scanner);
+                    break;
+                case "8":
+                    clinicService.displayAllAppointments();
+                    break;
+                case "9":
+                    clinicService.deletePatient(scanner);
+                    break;
+                case "10":
+                    inSession = false;
+                    System.out.println("Logged out.");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please choose again.");
+            }
+        }
     }
 }
 
 public class oopj {
     public static void main(String[] args) {
-        LoginSignup user = new LoginSignup();
-        user.options();
+        LoginSignup app = new LoginSignup();
+        app.options();
     }
 }
