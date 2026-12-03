@@ -158,13 +158,17 @@ class LoginSignup {
                 case 1:
                     System.out.println("Enter new name:");
                     String newName = scanner.nextLine();
-                    patients.get(patientIndex).name = newName;
+                    System.out.println("Invalid name. Input cannot be empty.");
+    break;
+                    patients.get(patientIndex).name = newName.trim();
                     System.out.println("Patient name updated successfully.");
                     break;
                 case 2:
                     System.out.println("Enter new contact number:");
                     String newContactNumber = scanner.nextLine();
-                    patients.get(patientIndex).contactNumber = newContactNumber;
+                    System.out.println("Invalid contact number. Input cannot be empty.");
+    break;
+                    patients.get(patientIndex).contactNumber = newContactNumber.trim();
                     System.out.println("Patient contact number updated successfully.");
                     break;
                 case 3:
@@ -207,23 +211,38 @@ class LoginSignup {
                 case 1:
                     System.out.println("Enter new name:");
                     String newName = scanner.nextLine();
-                    doctors.get(doctorIndex).name = newName;
+                    if (newName.trim().isEmpty()) {
+    System.out.println("Invalid name. Input cannot be empty.");
+    break;
+}
+                    doctors.get(doctorIndex).name = newName.trim();
                     System.out.println("Doctor name updated successfully.");
                     break;
                 case 2:
                     System.out.println("Enter new contact number:");
                     String newContactNumber = scanner.nextLine();
-                    doctors.get(doctorIndex).contactNumber = newContactNumber;
+                    if (newContactNumber.trim().isEmpty()) {
+    System.out.println("Invalid contact number. Input cannot be empty.");
+    break;
+}
+               doctors.get(doctorIndex).contactNumber = newContactNumber.trim();
                     System.out.println("Doctor contact number updated successfully.");
                     break;
                 case 3:
                     System.out.println("Enter new age:");
-                    String newAge = scanner.nextLine();
-                    doctors.get(doctorIndex).age = newAge;
-                    System.out.println("Doctor age updated successfully.");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
+String newAge = scanner.nextLine().trim();
+try {
+    int parsedAge = Integer.parseInt(newAge);
+    if (parsedAge <= 0) {
+        System.out.println("Invalid age. Please enter a positive number.");
+        break;
+    }
+    doctors.get(doctorIndex).age = String.valueOf(parsedAge);
+    System.out.println("Doctor age updated successfully.");
+} catch (NumberFormatException e) {
+    System.out.println("Invalid age. Please enter a valid number.");
+}
+break;
             }
         } else {
             System.out.println("Doctor not found.");
