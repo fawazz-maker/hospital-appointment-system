@@ -45,6 +45,7 @@ class LoginSignup {
 
                 ArrayList<Patient> patients = new ArrayList<>();
                 ArrayList<Doctor> doctors = new ArrayList<>();
+                ArrayList<String> appointments = new ArrayList<>();
                 Scanner scanner1 = new Scanner(System.in);
                 int choice;
                 boolean loop = true;
@@ -58,7 +59,9 @@ class LoginSignup {
                     System.out.println("5. Display All Doctors");
                     System.out.println("6. Edit Patient Details");
                     System.out.println("7. Edit Doctor Details");
-                    System.out.println("8. Exit");
+                    System.out.println("8. Display All Appointments");
+                    System.out.println("9. Delete Patient");
+                    System.out.println("10. Exit");
 
                     choice = scanner.nextInt();
 
@@ -101,7 +104,7 @@ class LoginSignup {
                             }
                             break;
                         case 4:
-                            bookAppointment(scanner, patients, doctors);
+                            bookAppointment(scanner, patients, doctors, appointments);
                             break;
 
                         case 5:
@@ -114,8 +117,10 @@ class LoginSignup {
                         case 7:
                             editDoctorDetails(scanner, doctors);
                             break;
-
                         case 8:
+                            displayAllAppointments(appointments);
+                            break;
+                        case 10:
                             loop = false;
                             System.out.println("Exiting...");
                             break;
@@ -237,7 +242,7 @@ class LoginSignup {
         }
     }
 
-    public static void bookAppointment(Scanner scanner, ArrayList<Patient> patients, ArrayList<Doctor> doctors) {
+        public static void bookAppointment(Scanner scanner, ArrayList<Patient> patients, ArrayList<Doctor> doctors, ArrayList<String> appointments) {
         System.out.println("Enter Patient's ID:");
         String patientID = scanner.next();
         System.out.println("Enter Doctor's ID:");
@@ -261,12 +266,25 @@ class LoginSignup {
         }
 
         if (patientExists && doctorExists) {
+            System.out.println("Enter Appointment Date:");
+            scanner.nextLine();
+            String date = scanner.nextLine();
+            appointments.add("Patient ID: " + patientID + " | Doctor ID: " + doctorID + " | Date: " + date);
             System.out.println("Appointment booked successfully.");
         } else {
             System.out.println("Invalid Patient ID or Doctor ID.");
         }
     }
-
+    public static void displayAllAppointments(ArrayList<String> appointments) {
+        if (appointments.isEmpty()) {
+            System.out.println("No appointments booked.");
+            return;
+        }
+        System.out.println("List of Appointments:");
+        for (String app : appointments) {
+            System.out.println(app);
+        }
+    }
     public static void signup(Scanner scanner) {
         System.out.println("Enter your username:");
         String username = scanner.next();
