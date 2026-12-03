@@ -120,6 +120,9 @@ class LoginSignup {
                         case 8:
                             displayAllAppointments(appointments);
                             break;
+                         case 9:
+                             deletePatient(scanner, patients);
+                             break;
                         case 10:
                             loop = false;
                             System.out.println("Exiting...");
@@ -241,7 +244,18 @@ class LoginSignup {
             doctor.displayDetails();
         }
     }
-
+  public static void deletePatient(Scanner scanner, ArrayList<Patient> patients) {
+    System.out.println("Enter Patient's ID to delete:");
+    String patientID = scanner.next();
+    for (int i = 0; i < patients.size(); i++) {
+        if (patients.get(i).id.equals(patientID)) {
+            patients.remove(i);
+            System.out.println("Patient deleted successfully.");
+            return;
+        }
+    }
+    System.out.println("Patient not found.");
+}
         public static void bookAppointment(Scanner scanner, ArrayList<Patient> patients, ArrayList<Doctor> doctors, ArrayList<String> appointments) {
         System.out.println("Enter Patient's ID:");
         String patientID = scanner.next();
