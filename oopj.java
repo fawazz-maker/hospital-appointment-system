@@ -386,13 +386,22 @@ protected String specialization;
         System.out.println("Enter Doctor's Age: ");
         age = scanner.nextLine();
         System.out.println("Enter Doctor's Specialization: ");
-specialization = scanner.nextLine();
+        specialization = scanner.nextLine().trim();
+        while (specialization.isEmpty()) {
+            System.out.println("Specialization cannot be empty. Enter Doctor's Specialization: ");
+            specialization = scanner.nextLine().trim();
+        }
     }
-@Override
-public void displayDetails() {
-    super.displayDetails();
-    System.out.println("Specialization: " + specialization);
-}
+
+    public String getSpecialization() {
+        return specialization;
+    }
+
+    @Override
+    public void displayDetails() {
+        super.displayDetails();
+        System.out.println("Specialization: " + specialization);
+    }
 }
 
 // Main class to test the implementation
